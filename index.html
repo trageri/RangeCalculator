@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Frequency Range Calculator</title>
+<script defer src="bundle.js"></script></head>
+<body>
+  <div class="container">
+    <h1>Frequency/Range Calculator</h1>
+
+    <div class="mode-selector">
+      <label><input type="radio" name="calculator-mode" value="boundary" checked> Boundary Calculator</label>
+      <label><input type="radio" name="calculator-mode" value="range"> Range Calculator</label>
+      <label><input type="radio" name="calculator-mode" value="freqgroup"> Frequency Group Calculator</label>
+    </div>
+
+    <div id="boundary-calculator" class="calculator-view">
+      <div class="main-content">
+        <div class="controls-section">
+          <h2>Inputs</h2>
+          <div id="boundary-inputs">
+            <div class="input-group">
+              <input type="number" id="boundary-min" placeholder="Min" value="0">
+              <input type="number" id="boundary-max" placeholder="Max" value="100">
+              <button id="add-boundary">Add Boundary</button>
+            </div>
+            <div class="input-group">
+              <input type="number" id="single-freq" placeholder="Single Frequency" value="50">
+              <button id="add-single-freq">Add Single Freq</button>
+            </div>
+            <div class="input-group">
+                <label><input type="checkbox" id="auto-merge-boundary" checked> Auto-merge</label>
+            </div>
+            <button id="clear-boundaries">Clear Inputs</button>
+            <button id="delete-selected-boundary" class="delete-btn">Delete Selected</button>
+          </div>
+        </div>
+
+        <div class="operations-section">
+          <h2>Operations</h2>
+          <button id="boundary-union">Union</button>
+          <button id="boundary-intersection">Intersection</button>
+        </div>
+
+        <div class="results-section">
+          <div class="canvas-header">
+            <h2>Inputs Visualization</h2>
+            <div class="zoom-controls">
+              <button id="boundary-zoom-out" title="Zoom Out">−</button>
+              <button id="boundary-zoom-fit" title="Fit to data">Fit</button>
+              <button id="boundary-zoom-in" title="Zoom In">+</button>
+            </div>
+          </div>
+          <canvas id="boundary-inputs-canvas" width="800" height="200"></canvas>
+          <h2>Result</h2>
+          <canvas id="boundary-result-canvas" width="800" height="100"></canvas>
+          <div id="boundary-numeric-result" class="numeric-result"></div>
+          <button id="result-to-input-boundary">Use Result as Input</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="range-calculator" class="calculator-view" style="display: none;">
+        <div class="main-content">
+            <div class="controls-section">
+                <h2>Inputs</h2>
+                <div id="range-inputs">
+                    <div class="input-group">
+                        <input type="number" id="range-start" placeholder="Start" value="0">
+                        <input type="number" id="range-stop" placeholder="Stop" value="100">
+                        <input type="number" id="range-step" placeholder="Step" value="10">
+                        <button id="add-range">Add Range</button>
+                    </div>
+                    <div class="input-group">
+                        <label><input type="checkbox" id="auto-merge-range"> Auto-merge</label>
+                    </div>
+                    <button id="clear-ranges">Clear Inputs</button>
+                    <button id="delete-selected-range" class="delete-btn">Delete Selected</button>
+                </div>
+            </div>
+
+            <div class="operations-section">
+                <h2>Operations</h2>
+                <button id="range-union">Union</button>
+                <button id="range-intersection">Intersection</button>
+                <button id="range-subtract">Subtract</button>
+            </div>
+
+            <div class="results-section">
+              <div class="canvas-header">
+                <h2>Inputs Visualization</h2>
+                <div class="zoom-controls">
+                  <button id="range-zoom-out" title="Zoom Out">−</button>
+                  <button id="range-zoom-fit" title="Fit to data">Fit</button>
+                  <button id="range-zoom-in" title="Zoom In">+</button>
+                </div>
+              </div>
+              <canvas id="range-inputs-canvas" width="800" height="200"></canvas>
+              <h2>Result</h2>
+              <canvas id="range-result-canvas" width="800" height="100"></canvas>
+              <div id="range-numeric-result" class="numeric-result"></div>
+              <button id="result-to-input-range">Use Result as Input</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ FREQUENCY GROUP CALCULATOR ═══════════════════ -->
+    <div id="freqgroup-calculator" class="calculator-view" style="display: none;">
+    <div class="freqgroup-layout">
+
+      <!-- LEFT: group list + group creation -->
+      <div class="controls-section freqgroup-list-panel">
+        <h2>Groups</h2>
+        <div class="input-group">
+          <input type="text" id="fg-new-name" placeholder="Group name (auto if blank)" style="width:150px;">
+          <button id="fg-create-group">New Group</button>
+        </div>
+        <div id="fg-group-list" class="fg-group-list"></div>
+        <div style="margin-top:0.75rem;">
+          <button id="fg-clone-group">Clone Selected</button>
+          <button id="fg-delete-group" class="delete-btn">Delete Selected</button>
+        </div>
+
+        <h2 style="margin-top:1.5rem;">Group Operations</h2>
+        <p class="fg-hint">Check two groups, then apply:</p>
+        <button id="fg-union-groups">Union (A ∪ B)</button>
+        <button id="fg-intersect-groups">Intersection (A ∩ B)</button>
+
+        <h2 style="margin-top:1.5rem;">Contains Check</h2>
+        <div class="input-group">
+          <input type="number" id="fg-contains-val" placeholder="Frequency" value="50" style="width:100px;">
+          <button id="fg-check-contains">Check</button>
+        </div>
+        <div id="fg-contains-result" class="fg-contains-result"></div>
+      </div>
+
+      <!-- MIDDLE: editor for selected group -->
+      <div class="controls-section freqgroup-editor-panel">
+        <h2>Edit Group: <span id="fg-editing-name" style="color:#f0f0f0;">—</span></h2>
+
+        <h3>Add Range</h3>
+        <div class="input-group">
+          <input type="number" id="fg-range-min" placeholder="Min" value="0" style="width:80px;">
+          <input type="number" id="fg-range-max" placeholder="Max" value="100" style="width:80px;">
+          <button id="fg-add-range">Add Range</button>
+        </div>
+
+        <h3>Add Single Frequency</h3>
+        <div class="input-group">
+          <input type="number" id="fg-single-val" placeholder="Frequency" value="50" style="width:100px;">
+          <button id="fg-add-single">Add Single</button>
+        </div>
+
+        <h3>Remove</h3>
+        <div class="input-group">
+          <input type="number" id="fg-remove-min" placeholder="Min" value="0" style="width:80px;">
+          <input type="number" id="fg-remove-max" placeholder="Max" value="100" style="width:80px;">
+          <button id="fg-remove-range" class="delete-btn">Remove Range</button>
+        </div>
+        <div class="input-group">
+          <label><input type="checkbox" id="fg-remove-strict"> Strict match</label>
+        </div>
+        <div class="input-group">
+          <input type="number" id="fg-remove-single-val" placeholder="Frequency" value="50" style="width:100px;">
+          <button id="fg-remove-single" class="delete-btn">Remove Single</button>
+        </div>
+
+        <h3>Group Actions</h3>
+        <button id="fg-merge-group">Merge Group</button>
+        <button id="fg-clear-group" class="delete-btn">Clear Group</button>
+      </div>
+
+      <!-- RIGHT: visualization of checked groups -->
+      <div class="results-section freqgroup-results-panel">
+        <div class="canvas-header">
+          <h2>Checked Groups Visualization</h2>
+          <div class="zoom-controls">
+            <button id="fg-zoom-out" title="Zoom Out">−</button>
+            <button id="fg-zoom-fit" title="Fit to data">Fit</button>
+            <button id="fg-zoom-in" title="Zoom In">+</button>
+          </div>
+        </div>
+        <div id="fg-canvases-container"></div>
+      </div>
+
+    </div>
+
+  </div><!-- end .container -->
+
+</body>
+</html>
